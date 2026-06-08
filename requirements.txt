@@ -1,0 +1,1 @@
+# Del fuego a tu mesa — usa solo la librería estándar de Python (sin dependencias).
