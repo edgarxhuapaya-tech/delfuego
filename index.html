@@ -183,6 +183,11 @@ a{color:inherit}
   @keyframes sndpulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(224,122,95,.35)}50%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 7px rgba(224,122,95,0)}}
   .snd.playing{animation:sndpulse 2.4s ease-in-out infinite}
   @media(prefers-reduced-motion:reduce){.snd.playing{animation:none}}
+  #emberFx{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;overflow:hidden;border-radius:var(--radius)}
+  #emberFx video{width:100%;height:100%;object-fit:cover;mix-blend-mode:screen}
+  #emberFx.show{animation:emberflash 1.6s ease-out forwards}
+  @keyframes emberflash{0%{opacity:0}12%{opacity:.95}55%{opacity:.5}100%{opacity:0}}
+  @media(prefers-reduced-motion:reduce){#emberFx.show{animation:none;opacity:0}}
 .shop-table{width:100%;border-collapse:collapse}
 .shop-table th{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-faint);text-align:left;padding:12px 20px;border-bottom:1px solid var(--line);font-weight:600}
 .shop-table th.r,.shop-table td.r{text-align:right}
@@ -252,7 +257,11 @@ footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 24px;text-a
     </div></div>
     <div class="layout">
       <aside class="list-card"><div class="list-head">Platos <span class="cnt" id="listCnt">0</span></div><div class="list-scroll" id="recipeList"></div></aside>
-      <main class="detail" id="detail"></main>
+      <div id="detailWrap" style="position:relative">
+        <main class="detail" id="detail"></main>
+        <div id="emberFx" aria-hidden="true"><video id="embers" muted playsinline preload="auto" loop><source src="./brasas.mp4" type="video/mp4"></video></div>
+        <audio id="knife" preload="auto"><source src="./cuchillo.mp3" type="audio/mpeg"></audio>
+      </div>
     </div>
 
     <div class="section-head"><span class="step">3</span><h2>Mi <span class="accent">plan</span></h2>
@@ -347,6 +356,11 @@ function pvAddAll(){
 }
 const SK="delfuego_v1";
 function diffBand(r){const m=parseInt(r.time)||0;return m<=25?0:m<=35?1:2;}
+function dishFx(){
+  if(localStorage.getItem("delfuego_snd")!=="off"){const k=document.getElementById("knife");if(k){try{k.currentTime=0;k.volume=0.6;k.play().catch(()=>{});}catch(e){}}}
+  const fx=document.getElementById("emberFx"),v=document.getElementById("embers");
+  if(fx){fx.classList.remove("show");void fx.offsetWidth;fx.classList.add("show");if(v){try{v.currentTime=0;v.play().catch(()=>{});}catch(e){}}setTimeout(()=>{if(v){try{v.pause();}catch(e){}}},1700);}
+}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 function deac(s){return s.replace(/[áàä]/g,"a").replace(/[éèë]/g,"e").replace(/[íìï]/g,"i").replace(/[óòö]/g,"o").replace(/[úùü]/g,"u").replace(/ñ/g,"n");}
 
@@ -444,7 +458,7 @@ function renderList(){
       <div class="mt">${inPlan?'<span class="inplan">✓ en tu plan</span> &middot; ':''}${PLABEL[r.protein]||r.protein} &middot; ${DIFFLABEL[db]} &middot; ${esc(r.time)}</div></div>
       <div class="li-price">S/ ${r.cost.toFixed(2)}</div></div>`;
   }).join("");
-  el.querySelectorAll(".li").forEach(it=>it.onclick=()=>{selId=it.dataset.id;renderList();renderDetail();
+  el.querySelectorAll(".li").forEach(it=>it.onclick=()=>{selId=it.dataset.id;renderList();renderDetail();dishFx();
     $("detail").scrollIntoView({behavior:"smooth",block:"nearest"});});
 }
 function renderDetail(){
